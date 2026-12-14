@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Order Receiving Desk — Techno Point Guwahati Admin</title>
+  <style>
+    :root {
+      --bg: #07090F;
+      --panel: #101522;
+      --panel-alt: #161D2E;
+      --border: rgba(255, 255, 255, 0.09);
+      --text: #F8FAFC;
+      --muted: #94A3B8;
+      --cobalt: #2563EB;
+      --cyan: #06B6D4;
+      --emerald: #10B981;
+      --amber: #F59E0B;
+      --rose: #EF4444;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      line-height: 1.5;
+    }
+
+    button, a, input { font-family: inherit; text-decoration: none; }
+    button { cursor: pointer; border: none; background: none; }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(7, 9, 15, 0.92);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 20px;
+    }
+
+    .topbar-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand-group { display: flex; align-items: center; gap: 12px; }
+    .logo-box {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--cobalt), var(--cyan));
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      color: #fff;
+      font-size: 15px;
+    }
+
+    .brand-group strong { display: block; font-size: 16px; letter-spacing: 0.03em; }
+    .brand-group span { display: block; font-size: 11.5px; color: var(--cyan); text-transform: uppercase; letter-spacing: 0.08em; font-weight: 700; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 38px;
+      padding: 8px 14px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 700;
+      transition: all 0.18s;
+      white-space: nowrap;
+    }
+
+    .btn-ghost { background: var(--panel); border: 1px solid var(--border); color: var(--text); }
+    .btn-ghost:hover { border-color: var(--cyan); }
+    .btn-verify { background: rgba(6, 182, 212, 0.16); border: 1px solid rgba(6, 182, 212, 0.45); color: #67E8F9; }
+    .btn-verify:hover:not(:disabled) { background: rgba(6, 182, 212, 0.28); }
+    .btn-accept { background: rgba(16, 185, 129, 0.16); border: 1px solid rgba(16, 185, 129, 0.45); color: #6EE7B7; }
+    .btn-accept:hover:not(:disabled) { background: rgba(16, 185, 129, 0.3); }
+    .btn-reject { background: rgba(239, 68, 68, 0.16); border: 1px solid rgba(239, 68, 68, 0.45); color: #FCA5A5; }
+    .btn-reject:hover:not(:disabled) { background: rgba(239, 68, 68, 0.3); }
+    .btn-bill { background: rgba(37, 99, 235, 0.22); border: 1px solid rgba(59, 130, 246, 0.5); color: #93C5FD; }
+    .btn-bill:hover { background: rgba(37, 99, 235, 0.36); }
+    .btn-wa { background: rgba(37, 211, 102, 0.16); border: 1px solid rgba(37, 211, 102, 0.45); color: #86EFAC; }
+    .btn-wa:hover { background: rgba(37, 211, 102, 0.3); }
+    .btn-primary { background: linear-gradient(135deg, var(--cobalt), #1D4ED8); color: #fff; }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .page-wrap { max-width: 1180px; margin: 0 auto; padding: 26px 20px 64px; }
+    .page-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 20px; }
+    .page-header h1 { font-size: clamp(1.45rem, 3vw, 2rem); font-weight: 800; }
+    .page-header p { color: var(--muted); font-size: 13.5px; }
+
+    /* Live Visual New-Order Banner */
+    .live-alert-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      background: linear-gradient(90deg, rgba(245, 158, 11, 0.22), rgba(6, 182, 212, 0.22));
+      border: 1px solid var(--amber);
+      border-radius: 13px;
+      padding: 13px 18px;
+      margin-bottom: 20px;
+      animation: pulseAlert 1.6s infinite;
+    }
+    .live-alert-banner.show { display: flex; }
+    @keyframes pulseAlert {
+      0%, 100% { box-shadow: 0 0 0 rgba(245, 158, 11, 0); }
+      50% { box-shadow: 0 0 22px rgba(245, 158, 11, 0.35); }
+    }
+
+    .status-summary { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 22px; }
+    .summary-card { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px; }
+    .summary-card span { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+    .summary-card strong { font-size: 23px; font-weight: 800; }
+
+    /* Search & Filter Toolbar */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .filter-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+    .f-tab {
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+    .f-tab.active {
+      background: var(--cobalt);
+      border-color: var(--cobalt);
+      color: #fff;
+    }
+    .search-input {
+      min-width: 260px;
+      flex: 1;
+      max-width: 380px;
+      height: 40px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: #fff;
+      padding: 0 14px;
+      font-size: 13px;
+      outline: none;
+    }
+    .search-input:focus { border-color: var(--cyan); }
+
+    .orders-stack { display: grid; gap: 14px; }
+    .order-row {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .order-row.is-new { border-left: 4px solid var(--amber); }
+
+    .pill { display: inline-block; font-size: 11px; font-weight: 800; padding: 3px 10px; border-radius: 999px; text-transform: uppercase; letter-spacing: 0.04em; }
+    .pill-new { background: rgba(245, 158, 11, 0.18); color: #FCD34D; border: 1px solid rgba(245, 158, 11, 0.4); }
+    .pill-accepted { background: rgba(16, 185, 129, 0.18); color: #6EE7B7; border: 1px solid rgba(16, 185, 129, 0.4); }
+    .pill-rejected { background: rgba(239, 68, 68, 0.18); color: #FCA5A5; border: 1px solid rgba(239, 68, 68, 0.4); }
+    .pill-ver { background: rgba(6, 182, 212, 0.16); color: #67E8F9; border: 1px solid rgba(6, 182, 212, 0.4); }
+
+    .action-group { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    .bill-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 4, 9, 0.78);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+    .bill-backdrop.open { display: flex; }
+    .bill-sheet { background: #FFFFFF; color: #0F172A; width: 100%; max-width: 660px; max-height: 92dvh; overflow-y: auto; border-radius: 16px; padding: 24px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6); }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--panel-alt);
+      border: 1px solid var(--cyan);
+      color: #fff;
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0;
+      transform: translateY(16px);
+      pointer-events: none;
+      transition: all 0.22s;
+      z-index: 150;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 860px) { .status-summary { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 560px) { .status-summary { grid-template-columns: 1fr; } }
+    @media print {
+      body * { visibility: hidden; }
+      #billPrintable, #billPrintable * { visibility: visible; }
+      #billPrintable { position: fixed; inset: 0; max-width: 100%; box-shadow: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-group">
+        <div class="logo-box">TP</div>
+        <div>
+          <strong>TECHNO POINT ADMIN</strong>
+          <span id="dbConnectionLabel">Connecting to Firestore (techno-point-d24fc)...</span>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn btn-ghost" id="soundToggleBtn">Sound Alerts: ON</button>
+        <button class="btn btn-ghost" id="exportCsvBtn">Export GST CSV</button>
+        <button class="btn btn-ghost" id="simulateOrderBtn">+ Test Order</button>
+        <a href="index.html" class="btn btn-primary">← Storefront</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-wrap">
+    <div class="live-alert-banner" id="newOrderAlertBanner">
+      <div style="font-size:13.5px;font-weight:700;" id="newOrderAlertText">New incoming order received!</div>
+      <button class="btn btn-ghost" style="min-height:32px;padding:4px 12px;font-size:12px;" id="dismissAlertBtn">Acknowledge</button>
+    </div>
+
+    <div class="page-header">
+      <div>
+        <h1>Incoming Orders &amp; Billing Desk</h1>
+        <p>Live Firestore order receiving status — Verify UTR references, Accept, Reject, send WhatsApp updates, or export GST CSV.</p>
+      </div>
+    </div>
+
+    <section class="status-summary" id="summaryGrid"></section>
+
+    <div class="toolbar">
+      <div class="filter-tabs" id="statusFilterTabs">
+        <button class="f-tab active" data-filter="All">All Orders</button>
+        <button class="f-tab" data-filter="New Order">New Order</button>
+        <button class="f-tab" data-filter="Accepted">Accepted</button>
+        <button class="f-tab" data-filter="Rejected">Rejected</button>
+      </div>
+      <input type="search" class="search-input" id="adminSearchInput" placeholder="Search Order ID, Customer, Phone, or UTR..." />
+    </div>
+
+    <section class="orders-stack" id="ordersList"></section>
+  </main>
+
+  <div class="bill-backdrop" id="billModal">
+    <div class="bill-sheet" id="billPrintable"></div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.3.0/firebase-app.js";
+    import {
+      getFirestore,
+      collection,
+      doc,
+      setDoc,
+      updateDoc,
+      onSnapshot
+    } from "https://www.gstatic.com/firebasejs/13.3.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBeOE9XHyNdmc-u2Tdvewca12lvEzhXaRc",
+      authDomain: "techno-point-d24fc.firebaseapp.com",
+      projectId: "techno-point-d24fc",
+      storageBucket: "techno-point-d24fc.firebasestorage.app",
+      messagingSenderId: "1015975457808",
+      appId: "1:1015975457808:web:489cd226735dee6ff84695"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const fmt = (n) => "₹" + Math.round(Number(n) || 0).toLocaleString("en-IN");
+
+    let liveOrders = [];
+    let statusFilter = "All";
+    let soundEnabled = true;
+    let initialLoadDone = false;
+    let knownOrderIds = new Set();
+
+    function toast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(window.__t);
+      window.__t = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    function playIncomingChime() {
+      if (!soundEnabled) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const ctx = new AudioCtx();
+        const notes = [587.33, 880]; // D5 -> A5 chime
+        notes.forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.value = freq;
+          gain.gain.setValueAtTime(0.16, ctx.currentTime + idx * 0.16);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.16 + 0.35);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + idx * 0.16);
+          osc.stop(ctx.currentTime + idx * 0.16 + 0.36);
+        });
+      } catch (e) {}
+    }
+
+    function normalizeWhatsAppPhone(rawPhone) {
+      const digits = String(rawPhone || "").replace(/\D/g, "");
+      if (digits.length === 10) return "91" + digits;
+      return digits;
+    }
+
+    function buildCustomerUpdateText(ord) {
+      const itemsList = (ord.lineItems || []).map((i) => `${i.name} x${i.qty}`).join(", ");
+      let statusLine = `Your order *${ord.id}* is currently *${ord.status}*.`;
+      if (ord.status === "Accepted") {
+        statusLine = `Good news ${ord.customer}! Your Techno Point Guwahati order *${ord.id}* has been *Accepted* and is being prepared.`;
+      } else if (ord.status === "Rejected") {
+        statusLine = `Hello ${ord.customer}, we could not fulfill order *${ord.id}* (${ord.status}). Please contact Paltan Bazaar store (+91 94768 52503) for assistance.`;
+      }
+      return [
+        statusLine,
+        ord.paymentRef ? `Payment Ref: ${ord.paymentRef} (${ord.verificationStatus || "Pending"})` : "",
+        itemsList ? `Items: ${itemsList}` : "",
+        `Total: ${fmt(ord.total)}`,
+        `Fulfillment: ${ord.address || "Paltan Bazaar Store Pickup"}`,
+        `— Techno Point Guwahati`
+      ].filter(Boolean).join("\n");
+    }
+
+    function exportOrdersCsv() {
+      if (!liveOrders.length) {
+        toast("No orders available to export");
+        return;
+      }
+      const headers = [
+        "Order ID", "Date", "Customer Name", "Phone", "Address", "GSTIN",
+        "Payment Method", "Payment Ref", "Verification Status", "Order Status",
+        "Taxable Value (INR)", "GST 18% (INR)", "Grand Total (INR)", "Items"
+      ];
+      const rows = liveOrders.map((o) => {
+        const total = Number(o.total) || 0;
+        const taxable = Math.round(total / 1.18);
+        const gst = total - taxable;
+        const itemsStr = (o.lineItems || []).map((i) => `${i.name} x${i.qty}`).join(" | ");
+        return [
+          o.id, o.date || "", o.customer || "", o.phone || "", o.address || "", o.gstin || "",
+          o.method || "", o.paymentRef || "", o.verificationStatus || "", o.status || "",
+          taxable, gst, total, itemsStr
+        ].map((val) => `"${String(val).replace(/"/g, '""')}"`).join(",");
+      });
+
+      const csvContent = [headers.join(","), ...rows].join("\n");
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `technopoint-gst-orders-${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      toast("Downloaded GST Sales CSV");
+    }
+
+    function render() {
+      const newCount = liveOrders.filter((o) => o.status === "New Order").length;
+      const accCount = liveOrders.filter((o) => o.status === "Accepted").length;
+      const rejCount = liveOrders.filter((o) => o.status === "Rejected").length;
+      const acceptedRevenue = liveOrders
+        .filter((o) => o.status === "Accepted")
+        .reduce((sum, o) => sum + (Number(o.total) || 0), 0);
+
+      document.getElementById("summaryGrid").innerHTML = `
+        <div class="summary-card"><span>New Incoming Orders</span><strong style="color:var(--amber);">${newCount}</strong></div>
+        <div class="summary-card"><span>Accepted Orders</span><strong style="color:var(--emerald);">${accCount}</strong></div>
+        <div class="summary-card"><span>Rejected Orders</span><strong style="color:var(--rose);">${rejCount}</strong></div>
+        <div class="summary-card"><span>Accepted Sales Total</span><strong style="color:var(--cyan);">${fmt(acceptedRevenue)}</strong></div>
+      `;
+
+      const query = document.getElementById("adminSearchInput").value.trim().toLowerCase();
+      let filtered = [...liveOrders];
+      if (statusFilter !== "All") {
+        filtered = filtered.filter((o) => o.status === statusFilter);
+      }
+      if (query) {
+        filtered = filtered.filter((o) =>
+          (o.id || "").toLowerCase().includes(query) ||
+          (o.customer || "").toLowerCase().includes(query) ||
+          (o.phone || "").toLowerCase().includes(query) ||
+          (o.paymentRef || "").toLowerCase().includes(query)
+        );
+      }
+
+      const listEl = document.getElementById("ordersList");
+      if (!filtered.length) {
+        listEl.innerHTML = `<div class="order-row"><p style="color:var(--muted);">No orders match the current filter.</p></div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map((ord) => {
+        const pillClass = ord.status === "Accepted"
+          ? "pill-accepted"
+          : ord.status === "Rejected"
+            ? "pill-rejected"
+            : "pill-new";
+
+        const itemsText = (ord.lineItems || []).map((i) => `${i.name} ×${i.qty}`).join(", ");
+        const verLabel = ord.verificationStatus || "Pending Verification";
+        const isConfirmed = verLabel === "Payment Confirmed";
+
+        return `
+          <article class="order-row ${ord.status === "New Order" ? "is-new" : ""}">
+            <div style="flex:1;min-width:250px;">
+              <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px;">
+                <strong style="font-size:15.5px;">${ord.id}</strong>
+                <span class="pill ${pillClass}">${ord.status}</span>
+                <span class="pill pill-ver">${verLabel}</span>
+                <span style="font-size:12px;color:var(--muted);">${ord.date || ""} • ${ord.method || "UPI"} • Ref: <strong style="color:#E2E8F0;">${ord.paymentRef || "N/A"}</strong></span>
+              </div>
+              <div style="font-weight:700;font-size:14px;">${ord.customer} <span style="font-weight:400;color:var(--muted);">(${ord.phone})</span></div>
+              <div style="font-size:13px;color:#CBD5E1;margin-top:4px;">${itemsText}</div>
+              <div style="font-size:15px;font-weight:800;color:var(--cyan);margin-top:8px;">Order Amount: ${fmt(ord.total)}</div>
+            </div>
+
+            <div class="action-group">
+              <button class="btn btn-verify" data-act="verify" data-id="${ord.id}" ${isConfirmed ? "disabled" : ""}>Verify Ref</button>
+              <button class="btn btn-accept" data-act="accept" data-id="${ord.id}" ${ord.status === "Accepted" ? "disabled" : ""}>Accept</button>
+              <button class="btn btn-reject" data-act="reject" data-id="${ord.id}" ${ord.status === "Rejected" ? "disabled" : ""}>Reject</button>
+              <button class="btn btn-wa" data-act="wa" data-id="${ord.id}">WhatsApp Update</button>
+              <button class="btn btn-bill" data-act="bill" data-id="${ord.id}">Bill</button>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function openBill(ord) {
+      const total = ord.total;
+      const discount = ord.discount || 0;
+      const shipping = ord.shipping || 0;
+      const taxable = Math.round(total / 1.18);
+      const cgst = Math.round((total - taxable) / 2);
+      const sgst = total - taxable - cgst;
+      const items = ord.lineItems && ord.lineItems.length
+        ? ord.lineItems
+        : [{ name: "Techno Point Hardware Order", qty: 1, price: total }];
+
+      document.getElementById("billPrintable").innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #0F172A;padding-bottom:14px;margin-bottom:16px;gap:12px;flex-wrap:wrap;">
+          <div>
+            <h2 style="font-size:20px;font-weight:800;">TECHNO POINT GUWAHATI</h2>
+            <p style="font-size:12px;color:#475569;">Kejriwal Bhawan, Opp. ICICI Bank, G.S. Road, Paltan Bazaar, Guwahati 781008<br>GSTIN: 18AABFT8921K1Z4 • Ph: +91 94768 52503</p>
+          </div>
+          <div style="text-align:right;">
+            <strong style="font-size:14px;">BILL #${ord.id}</strong>
+            <div style="font-size:12px;color:#475569;">Status: ${ord.status}</div>
+            <div style="font-size:12px;color:#475569;">Ref: ${ord.paymentRef || "N/A"} (${ord.verificationStatus || "Pending"})</div>
+          </div>
+        </div>
+
+        <div style="font-size:13px;margin-bottom:14px;">
+          <strong>Customer:</strong> ${ord.customer} (${ord.phone})<br>
+          <strong>Address / Pickup:</strong> ${ord.address || "Paltan Bazaar Store"} ${ord.gstin ? `• <strong>Customer GSTIN:</strong> ${ord.gstin}` : ""}
+        </div>
+
+        <table style="width:100%;border-collapse:collapse;font-size:13px;margin-bottom:16px;">
+          <thead>
+            <tr style="background:#F1F5F9;">
+              <th style="padding:8px;text-align:left;">Item</th>
+              <th style="padding:8px;text-align:center;">Qty</th>
+              <th style="padding:8px;text-align:right;">Amount</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${items.map((i) => `
+              <tr style="border-bottom:1px solid #E2E8F0;">
+                <td style="padding:8px;">${i.name}</td>
+                <td style="padding:8px;text-align:center;">${i.qty}</td>
+                <td style="padding:8px;text-align:right;">${fmt(i.price * i.qty)}</td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+
+        <div style="text-align:right;font-size:13px;display:grid;gap:4px;margin-bottom:18px;">
+          <div>Taxable Amount: <strong>${fmt(taxable)}</strong></div>
+          <div>CGST (9%): <strong>${fmt(cgst)}</strong> • SGST (9%): <strong>${fmt(sgst)}</strong></div>
+          ${discount > 0 ? `<div>Discount: <strong>-${fmt(discount)}</strong></div>` : ""}
+          <div>Delivery: <strong>${shipping === 0 ? "FREE" : fmt(shipping)}</strong></div>
+          <div style="font-size:18px;font-weight:800;color:#2563EB;">Total Bill: ${fmt(total)}</div>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;gap:10px;">
+          <button class="btn" style="background:#E2E8F0;color:#0F172A;" id="closeBillBtn">Close</button>
+          <button class="btn btn-primary" onclick="window.print()">Print Bill</button>
+        </div>
+      `;
+      document.getElementById("billModal").classList.add("open");
+    }
+
+    onSnapshot(collection(db, "orders"), (snapshot) => {
+      document.getElementById("dbConnectionLabel").textContent = "Live Firestore Connected • techno-point-d24fc";
+      const incoming = snapshot.docs
+        .map((d) => d.data())
+        .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+      if (!initialLoadDone) {
+        incoming.forEach((o) => knownOrderIds.add(o.id));
+        initialLoadDone = true;
+      } else {
+        const brandNew = incoming.filter((o) => !knownOrderIds.has(o.id));
+        brandNew.forEach((o) => knownOrderIds.add(o.id));
+        if (brandNew.length) {
+          const latest = brandNew[0];
+          document.getElementById("newOrderAlertText").textContent =
+            `NEW ORDER ${latest.id} — ${latest.customer} (${fmt(latest.total)}) • Ref: ${latest.paymentRef || "N/A"}`;
+          document.getElementById("newOrderAlertBanner").classList.add("show");
+          playIncomingChime();
+        }
+      }
+
+      liveOrders = incoming;
+      render();
+    }, (error) => {
+      document.getElementById("dbConnectionLabel").textContent = "Firestore Permission Error — Check Rules";
+      toast("Error reading Firestore: " + error.message);
+    });
+
+    document.getElementById("statusFilterTabs").addEventListener("click", (e) => {
+      const tab = e.target.closest("[data-filter]");
+      if (!tab) return;
+      statusFilter = tab.dataset.filter;
+      document.querySelectorAll("#statusFilterTabs .f-tab").forEach((el) =>
+        el.classList.toggle("active", el.dataset.filter === statusFilter)
+      );
+      render();
+    });
+
+    document.getElementById("adminSearchInput").addEventListener("input", render);
+    document.getElementById("exportCsvBtn").addEventListener("click", exportOrdersCsv);
+    document.getElementById("dismissAlertBtn").addEventListener("click", () => {
+      document.getElementById("newOrderAlertBanner").classList.remove("show");
+    });
+    document.getElementById("soundToggleBtn").addEventListener("click", (e) => {
+      soundEnabled = !soundEnabled;
+      e.target.textContent = `Sound Alerts: ${soundEnabled ? "ON" : "OFF"}`;
+      if (soundEnabled) playIncomingChime();
+    });
+
+    document.getElementById("ordersList").addEventListener("click", async (e) => {
+      const btn = e.target.closest("[data-act]");
+      if (!btn) return;
+      const orderId = btn.dataset.id;
+      const ord = liveOrders.find((o) => o.id === orderId);
+      if (!ord) return;
+
+      if (btn.dataset.act === "verify") {
+        await updateDoc(doc(db, "orders", orderId), { verificationStatus: "Payment Confirmed" });
+        toast(`Reference ${ord.paymentRef || orderId} marked Payment Confirmed`);
+      } else if (btn.dataset.act === "accept") {
+        await updateDoc(doc(db, "orders", orderId), { status: "Accepted" });
+        toast(`Order ${orderId} Accepted`);
+      } else if (btn.dataset.act === "reject") {
+        await updateDoc(doc(db, "orders", orderId), { status: "Rejected" });
+        toast(`Order ${orderId} Rejected`);
+      } else if (btn.dataset.act === "wa") {
+        const phone = normalizeWhatsAppPhone(ord.phone);
+        if (!phone) {
+          toast("No valid customer phone number on this order");
+          return;
+        }
+        const msg = encodeURIComponent(buildCustomerUpdateText(ord));
+        window.open(`https://wa.me/${phone}?text=${msg}`, "_blank", "noopener");
+        toast(`Opened WhatsApp update for ${ord.id}`);
+      } else if (btn.dataset.act === "bill") {
+        openBill(ord);
+      }
+    });
+
+    document.getElementById("simulateOrderBtn").addEventListener("click", async () => {
+      const id = "TP-GHY-" + Math.floor(1000 + Math.random() * 9000);
+      await setDoc(doc(db, "orders", id), {
+        id,
+        paymentRef: "534819204112",
+        verificationStatus: "Verified Reference",
+        date: new Date().toISOString().slice(0, 10),
+        createdAt: Date.now(),
+        customer: "Dipankar Kalita",
+        phone: "+91 97060 44812",
+        address: "Beltola, Guwahati",
+        gstin: "",
+        lineItems: [{ id: "rig-5090", name: "Techno Founders RTX 5090 Obsidian", price: 349990, qty: 1 }],
+        discount: 0,
+        shipping: 0,
+        total: 349990,
+        method: "UPI",
+        status: "New Order"
+      });
+      toast(`Test Order ${id} written to Firestore`);
+    });
+
+    document.getElementById("billModal").addEventListener("click", (e) => {
+      if (e.target.id === "billModal" || e.target.id === "closeBillBtn") {
+        document.getElementById("billModal").classList.remove("open");
+      }
+    });
+  </script>
+</body>
+</html>
