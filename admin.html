@@ -33,9 +33,10 @@
       color: var(--text);
       min-height: 100dvh;
       line-height: 1.5;
+      overflow-wrap: anywhere;
     }
 
-    button, a, input { font-family: inherit; text-decoration: none; }
+    button, a, input { font-family: inherit; text-decoration: none; max-width: 100%; }
     button { cursor: pointer; border: none; background: none; }
 
     .topbar {
@@ -58,11 +59,12 @@
       gap: 12px;
     }
 
-    .brand-group { display: flex; align-items: center; gap: 12px; }
+    .brand-group { display: flex; align-items: center; gap: 12px; min-width: 0; }
     .logo-box {
       width: 38px;
       height: 38px;
       border-radius: 10px;
+      flex-shrink: 0;
       background: linear-gradient(135deg, var(--cobalt), var(--cyan));
       display: grid;
       place-items: center;
@@ -72,7 +74,7 @@
     }
 
     .brand-group strong { display: block; font-size: 16px; letter-spacing: 0.03em; }
-    .brand-group span { display: block; font-size: 11.5px; color: var(--cyan); text-transform: uppercase; letter-spacing: 0.08em; font-weight: 700; }
+    .brand-group span { display: block; font-size: 11px; color: var(--cyan); text-transform: uppercase; letter-spacing: 0.08em; font-weight: 700; }
 
     .btn {
       display: inline-flex;
@@ -85,7 +87,6 @@
       font-size: 13px;
       font-weight: 700;
       transition: all 0.18s;
-      white-space: nowrap;
     }
 
     .btn-ghost { background: var(--panel); border: 1px solid var(--border); color: var(--text); }
@@ -108,7 +109,6 @@
     .page-header h1 { font-size: clamp(1.45rem, 3vw, 2rem); font-weight: 800; }
     .page-header p { color: var(--muted); font-size: 13.5px; }
 
-    /* Live Visual New-Order Banner */
     .live-alert-banner {
       display: none;
       align-items: center;
@@ -120,20 +120,14 @@
       border-radius: 13px;
       padding: 13px 18px;
       margin-bottom: 20px;
-      animation: pulseAlert 1.6s infinite;
     }
     .live-alert-banner.show { display: flex; }
-    @keyframes pulseAlert {
-      0%, 100% { box-shadow: 0 0 0 rgba(245, 158, 11, 0); }
-      50% { box-shadow: 0 0 22px rgba(245, 158, 11, 0.35); }
-    }
 
-    .status-summary { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 22px; }
-    .summary-card { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px; }
+    .status-summary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 22px; }
+    .summary-card { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px; min-width: 0; }
     .summary-card span { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
-    .summary-card strong { font-size: 23px; font-weight: 800; }
+    .summary-card strong { font-size: 22px; font-weight: 800; }
 
-    /* Search & Filter Toolbar */
     .toolbar {
       display: flex;
       flex-wrap: wrap;
@@ -152,13 +146,9 @@
       font-size: 12.5px;
       font-weight: 700;
     }
-    .f-tab.active {
-      background: var(--cobalt);
-      border-color: var(--cobalt);
-      color: #fff;
-    }
+    .f-tab.active { background: var(--cobalt); border-color: var(--cobalt); color: #fff; }
     .search-input {
-      min-width: 260px;
+      min-width: 240px;
       flex: 1;
       max-width: 380px;
       height: 40px;
@@ -184,6 +174,7 @@
       justify-content: space-between;
       gap: 16px;
     }
+    .order-row > div:first-child { flex: 1 1 280px; min-width: 0; }
     .order-row.is-new { border-left: 4px solid var(--amber); }
 
     .pill { display: inline-block; font-size: 11px; font-weight: 800; padding: 3px 10px; border-radius: 999px; text-transform: uppercase; letter-spacing: 0.04em; }
@@ -206,7 +197,7 @@
       z-index: 100;
     }
     .bill-backdrop.open { display: flex; }
-    .bill-sheet { background: #FFFFFF; color: #0F172A; width: 100%; max-width: 660px; max-height: 92dvh; overflow-y: auto; border-radius: 16px; padding: 24px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6); }
+    .bill-sheet { background: #FFFFFF; color: #0F172A; width: 100%; max-width: 660px; max-height: 92dvh; overflow-y: auto; border-radius: 16px; padding: 22px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6); }
 
     .toast {
       position: fixed;
@@ -227,7 +218,7 @@
     }
     .toast.show { opacity: 1; transform: translateY(0); }
 
-    @media (max-width: 860px) { .status-summary { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 860px) { .status-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     @media (max-width: 560px) { .status-summary { grid-template-columns: 1fr; } }
     @media print {
       body * { visibility: hidden; }
@@ -243,14 +234,13 @@
         <div class="logo-box">TP</div>
         <div>
           <strong>TECHNO POINT ADMIN</strong>
-          <span id="dbConnectionLabel">Connecting to Firestore (techno-point-d24fc)...</span>
+          <span id="dbConnectionLabel">Connecting to Firestore...</span>
         </div>
       </div>
 
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
         <button class="btn btn-ghost" id="soundToggleBtn">Sound Alerts: ON</button>
         <button class="btn btn-ghost" id="exportCsvBtn">Export GST CSV</button>
-        <button class="btn btn-ghost" id="simulateOrderBtn">+ Test Order</button>
         <a href="index.html" class="btn btn-primary">← Storefront</a>
       </div>
     </div>
@@ -265,7 +255,7 @@
     <div class="page-header">
       <div>
         <h1>Incoming Orders &amp; Billing Desk</h1>
-        <p>Live Firestore order receiving status — Verify UTR references, Accept, Reject, send WhatsApp updates, or export GST CSV.</p>
+        <p>Verify UPI UTR references, accept or reject orders, send WhatsApp updates, and print GST bills.</p>
       </div>
     </div>
 
@@ -296,7 +286,6 @@
       getFirestore,
       collection,
       doc,
-      setDoc,
       updateDoc,
       onSnapshot
     } from "https://www.gstatic.com/firebasejs/13.3.0/firebase-firestore.js";
@@ -318,7 +307,7 @@
     let statusFilter = "All";
     let soundEnabled = true;
     let initialLoadDone = false;
-    let knownOrderIds = new Set();
+    const knownOrderIds = new Set();
 
     function toast(msg) {
       const el = document.getElementById("toast");
@@ -333,8 +322,7 @@
       try {
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
         const ctx = new AudioCtx();
-        const notes = [587.33, 880]; // D5 -> A5 chime
-        notes.forEach((freq, idx) => {
+        [587.33, 880].forEach((freq, idx) => {
           const osc = ctx.createOscillator();
           const gain = ctx.createGain();
           osc.type = "sine";
@@ -365,38 +353,35 @@
       }
       return [
         statusLine,
-        ord.paymentRef ? `Payment Ref: ${ord.paymentRef} (${ord.verificationStatus || "Pending"})` : "",
+        ord.paymentRef ? `UTR Ref: ${ord.paymentRef} (${ord.verificationStatus || "Pending"})` : "",
         itemsList ? `Items: ${itemsList}` : "",
         `Total: ${fmt(ord.total)}`,
-        `Fulfillment: ${ord.address || "Paltan Bazaar Store Pickup"}`,
+        `Address: ${ord.address || "Guwahati / Assam"}`,
         `— Techno Point Guwahati`
       ].filter(Boolean).join("\n");
     }
 
     function exportOrdersCsv() {
-      if (!liveOrders.length) {
-        toast("No orders available to export");
-        return;
-      }
+      if (!liveOrders.length) { toast("No orders available to export"); return; }
       const headers = [
         "Order ID", "Date", "Customer Name", "Phone", "Address", "GSTIN",
-        "Payment Method", "Payment Ref", "Verification Status", "Order Status",
-        "Taxable Value (INR)", "GST 18% (INR)", "Grand Total (INR)", "Items"
+        "Payment Method", "UTR Reference", "Verification Status", "Order Status",
+        "Taxable Value (INR)", "GST 18% (INR)", "Shipping (INR)", "Grand Total (INR)", "Items"
       ];
       const rows = liveOrders.map((o) => {
         const total = Number(o.total) || 0;
         const taxable = Math.round(total / 1.18);
         const gst = total - taxable;
+        const shipping = o.shipping ?? 200;
         const itemsStr = (o.lineItems || []).map((i) => `${i.name} x${i.qty}`).join(" | ");
         return [
           o.id, o.date || "", o.customer || "", o.phone || "", o.address || "", o.gstin || "",
-          o.method || "", o.paymentRef || "", o.verificationStatus || "", o.status || "",
-          taxable, gst, total, itemsStr
+          o.method || "UPI", o.paymentRef || "", o.verificationStatus || "", o.status || "",
+          taxable, gst, shipping, total, itemsStr
         ].map((val) => `"${String(val).replace(/"/g, '""')}"`).join(",");
       });
 
-      const csvContent = [headers.join(","), ...rows].join("\n");
-      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const blob = new Blob([[headers.join(","), ...rows].join("\n")], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
@@ -410,9 +395,7 @@
       const newCount = liveOrders.filter((o) => o.status === "New Order").length;
       const accCount = liveOrders.filter((o) => o.status === "Accepted").length;
       const rejCount = liveOrders.filter((o) => o.status === "Rejected").length;
-      const acceptedRevenue = liveOrders
-        .filter((o) => o.status === "Accepted")
-        .reduce((sum, o) => sum + (Number(o.total) || 0), 0);
+      const acceptedRevenue = liveOrders.filter((o) => o.status === "Accepted").reduce((s, o) => s + (Number(o.total) || 0), 0);
 
       document.getElementById("summaryGrid").innerHTML = `
         <div class="summary-card"><span>New Incoming Orders</span><strong style="color:var(--amber);">${newCount}</strong></div>
@@ -423,9 +406,7 @@
 
       const query = document.getElementById("adminSearchInput").value.trim().toLowerCase();
       let filtered = [...liveOrders];
-      if (statusFilter !== "All") {
-        filtered = filtered.filter((o) => o.status === statusFilter);
-      }
+      if (statusFilter !== "All") filtered = filtered.filter((o) => o.status === statusFilter);
       if (query) {
         filtered = filtered.filter((o) =>
           (o.id || "").toLowerCase().includes(query) ||
@@ -442,24 +423,19 @@
       }
 
       listEl.innerHTML = filtered.map((ord) => {
-        const pillClass = ord.status === "Accepted"
-          ? "pill-accepted"
-          : ord.status === "Rejected"
-            ? "pill-rejected"
-            : "pill-new";
-
+        const pillClass = ord.status === "Accepted" ? "pill-accepted" : ord.status === "Rejected" ? "pill-rejected" : "pill-new";
         const itemsText = (ord.lineItems || []).map((i) => `${i.name} ×${i.qty}`).join(", ");
         const verLabel = ord.verificationStatus || "Pending Verification";
         const isConfirmed = verLabel === "Payment Confirmed";
 
         return `
           <article class="order-row ${ord.status === "New Order" ? "is-new" : ""}">
-            <div style="flex:1;min-width:250px;">
-              <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px;">
-                <strong style="font-size:15.5px;">${ord.id}</strong>
+            <div>
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+                <strong style="font-size:15px;">${ord.id}</strong>
                 <span class="pill ${pillClass}">${ord.status}</span>
                 <span class="pill pill-ver">${verLabel}</span>
-                <span style="font-size:12px;color:var(--muted);">${ord.date || ""} • ${ord.method || "UPI"} • Ref: <strong style="color:#E2E8F0;">${ord.paymentRef || "N/A"}</strong></span>
+                <span style="font-size:12px;color:var(--muted);">${ord.date || ""} • ${ord.method || "UPI"} • UTR: <strong style="color:#E2E8F0;">${ord.paymentRef || "N/A"}</strong></span>
               </div>
               <div style="font-weight:700;font-size:14px;">${ord.customer} <span style="font-weight:400;color:var(--muted);">(${ord.phone})</span></div>
               <div style="font-size:13px;color:#CBD5E1;margin-top:4px;">${itemsText}</div>
@@ -481,13 +457,11 @@
     function openBill(ord) {
       const total = ord.total;
       const discount = ord.discount || 0;
-      const shipping = ord.shipping || 0;
+      const shipping = ord.shipping ?? 200;
       const taxable = Math.round(total / 1.18);
       const cgst = Math.round((total - taxable) / 2);
       const sgst = total - taxable - cgst;
-      const items = ord.lineItems && ord.lineItems.length
-        ? ord.lineItems
-        : [{ name: "Techno Point Hardware Order", qty: 1, price: total }];
+      const items = ord.lineItems && ord.lineItems.length ? ord.lineItems : [{ name: "Techno Point Hardware Order", qty: 1, price: total }];
 
       document.getElementById("billPrintable").innerHTML = `
         <div style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #0F172A;padding-bottom:14px;margin-bottom:16px;gap:12px;flex-wrap:wrap;">
@@ -498,13 +472,13 @@
           <div style="text-align:right;">
             <strong style="font-size:14px;">BILL #${ord.id}</strong>
             <div style="font-size:12px;color:#475569;">Status: ${ord.status}</div>
-            <div style="font-size:12px;color:#475569;">Ref: ${ord.paymentRef || "N/A"} (${ord.verificationStatus || "Pending"})</div>
+            <div style="font-size:12px;color:#475569;">UTR: ${ord.paymentRef || "N/A"} (${ord.verificationStatus || "Pending"})</div>
           </div>
         </div>
 
         <div style="font-size:13px;margin-bottom:14px;">
           <strong>Customer:</strong> ${ord.customer} (${ord.phone})<br>
-          <strong>Address / Pickup:</strong> ${ord.address || "Paltan Bazaar Store"} ${ord.gstin ? `• <strong>Customer GSTIN:</strong> ${ord.gstin}` : ""}
+          <strong>Delivery Address:</strong> ${ord.address || "Guwahati / Assam"} ${ord.gstin ? `• <strong>Customer GSTIN:</strong> ${ord.gstin}` : ""}
         </div>
 
         <table style="width:100%;border-collapse:collapse;font-size:13px;margin-bottom:16px;">
@@ -516,13 +490,7 @@
             </tr>
           </thead>
           <tbody>
-            ${items.map((i) => `
-              <tr style="border-bottom:1px solid #E2E8F0;">
-                <td style="padding:8px;">${i.name}</td>
-                <td style="padding:8px;text-align:center;">${i.qty}</td>
-                <td style="padding:8px;text-align:right;">${fmt(i.price * i.qty)}</td>
-              </tr>
-            `).join("")}
+            ${items.map((i) => `<tr style="border-bottom:1px solid #E2E8F0;"><td style="padding:8px;">${i.name}</td><td style="padding:8px;text-align:center;">${i.qty}</td><td style="padding:8px;text-align:right;">${fmt(i.price * i.qty)}</td></tr>`).join("")}
           </tbody>
         </table>
 
@@ -530,11 +498,11 @@
           <div>Taxable Amount: <strong>${fmt(taxable)}</strong></div>
           <div>CGST (9%): <strong>${fmt(cgst)}</strong> • SGST (9%): <strong>${fmt(sgst)}</strong></div>
           ${discount > 0 ? `<div>Discount: <strong>-${fmt(discount)}</strong></div>` : ""}
-          <div>Delivery: <strong>${shipping === 0 ? "FREE" : fmt(shipping)}</strong></div>
+          <div>Shipping (Flat): <strong>${fmt(shipping)}</strong></div>
           <div style="font-size:18px;font-weight:800;color:#2563EB;">Total Bill: ${fmt(total)}</div>
         </div>
 
-        <div style="display:flex;justify-content:space-between;gap:10px;">
+        <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;">
           <button class="btn" style="background:#E2E8F0;color:#0F172A;" id="closeBillBtn">Close</button>
           <button class="btn btn-primary" onclick="window.print()">Print Bill</button>
         </div>
@@ -544,9 +512,7 @@
 
     onSnapshot(collection(db, "orders"), (snapshot) => {
       document.getElementById("dbConnectionLabel").textContent = "Live Firestore Connected • techno-point-d24fc";
-      const incoming = snapshot.docs
-        .map((d) => d.data())
-        .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      const incoming = snapshot.docs.map((d) => d.data()).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
 
       if (!initialLoadDone) {
         incoming.forEach((o) => knownOrderIds.add(o.id));
@@ -556,8 +522,7 @@
         brandNew.forEach((o) => knownOrderIds.add(o.id));
         if (brandNew.length) {
           const latest = brandNew[0];
-          document.getElementById("newOrderAlertText").textContent =
-            `NEW ORDER ${latest.id} — ${latest.customer} (${fmt(latest.total)}) • Ref: ${latest.paymentRef || "N/A"}`;
+          document.getElementById("newOrderAlertText").textContent = `NEW ORDER ${latest.id} — ${latest.customer} (${fmt(latest.total)}) • UTR: ${latest.paymentRef || "N/A"}`;
           document.getElementById("newOrderAlertBanner").classList.add("show");
           playIncomingChime();
         }
@@ -566,25 +531,21 @@
       liveOrders = incoming;
       render();
     }, (error) => {
-      document.getElementById("dbConnectionLabel").textContent = "Firestore Permission Error — Check Rules";
-      toast("Error reading Firestore: " + error.message);
+      document.getElementById("dbConnectionLabel").textContent = "Firestore Connection Error";
+      toast("Error reading orders: " + error.message);
     });
 
     document.getElementById("statusFilterTabs").addEventListener("click", (e) => {
       const tab = e.target.closest("[data-filter]");
       if (!tab) return;
       statusFilter = tab.dataset.filter;
-      document.querySelectorAll("#statusFilterTabs .f-tab").forEach((el) =>
-        el.classList.toggle("active", el.dataset.filter === statusFilter)
-      );
+      document.querySelectorAll("#statusFilterTabs .f-tab").forEach((el) => el.classList.toggle("active", el.dataset.filter === statusFilter));
       render();
     });
 
     document.getElementById("adminSearchInput").addEventListener("input", render);
     document.getElementById("exportCsvBtn").addEventListener("click", exportOrdersCsv);
-    document.getElementById("dismissAlertBtn").addEventListener("click", () => {
-      document.getElementById("newOrderAlertBanner").classList.remove("show");
-    });
+    document.getElementById("dismissAlertBtn").addEventListener("click", () => document.getElementById("newOrderAlertBanner").classList.remove("show"));
     document.getElementById("soundToggleBtn").addEventListener("click", (e) => {
       soundEnabled = !soundEnabled;
       e.target.textContent = `Sound Alerts: ${soundEnabled ? "ON" : "OFF"}`;
@@ -600,7 +561,7 @@
 
       if (btn.dataset.act === "verify") {
         await updateDoc(doc(db, "orders", orderId), { verificationStatus: "Payment Confirmed" });
-        toast(`Reference ${ord.paymentRef || orderId} marked Payment Confirmed`);
+        toast(`UTR ${ord.paymentRef || orderId} marked Payment Confirmed`);
       } else if (btn.dataset.act === "accept") {
         await updateDoc(doc(db, "orders", orderId), { status: "Accepted" });
         toast(`Order ${orderId} Accepted`);
@@ -609,38 +570,11 @@
         toast(`Order ${orderId} Rejected`);
       } else if (btn.dataset.act === "wa") {
         const phone = normalizeWhatsAppPhone(ord.phone);
-        if (!phone) {
-          toast("No valid customer phone number on this order");
-          return;
-        }
-        const msg = encodeURIComponent(buildCustomerUpdateText(ord));
-        window.open(`https://wa.me/${phone}?text=${msg}`, "_blank", "noopener");
-        toast(`Opened WhatsApp update for ${ord.id}`);
+        if (!phone) { toast("No valid customer phone number"); return; }
+        window.open(`https://wa.me/${phone}?text=${encodeURIComponent(buildCustomerUpdateText(ord))}`, "_blank", "noopener");
       } else if (btn.dataset.act === "bill") {
         openBill(ord);
       }
-    });
-
-    document.getElementById("simulateOrderBtn").addEventListener("click", async () => {
-      const id = "TP-GHY-" + Math.floor(1000 + Math.random() * 9000);
-      await setDoc(doc(db, "orders", id), {
-        id,
-        paymentRef: "534819204112",
-        verificationStatus: "Verified Reference",
-        date: new Date().toISOString().slice(0, 10),
-        createdAt: Date.now(),
-        customer: "Dipankar Kalita",
-        phone: "+91 97060 44812",
-        address: "Beltola, Guwahati",
-        gstin: "",
-        lineItems: [{ id: "rig-5090", name: "Techno Founders RTX 5090 Obsidian", price: 349990, qty: 1 }],
-        discount: 0,
-        shipping: 0,
-        total: 349990,
-        method: "UPI",
-        status: "New Order"
-      });
-      toast(`Test Order ${id} written to Firestore`);
     });
 
     document.getElementById("billModal").addEventListener("click", (e) => {
